@@ -1,0 +1,794 @@
+
+import "./style.css";
+import { GameEngine } from "./engine/gameEngine";
+import type { GameState } from "./state/gameState";
+
+const SAVE_KEY = "a-night-in-angst-save";
+
+type Screen = "menu" | "prelude" | "intro" | "story";
+type SaveScreen = Exclude<Screen, "menu">;
+
+interface SaveData {
+  state: GameState;
+  screen: SaveScreen;
+}
+
+let game = new GameEngine();
+let currentScreen: Screen = "menu";
+
+type StatsTab = "relationships" | "clues" | "books" | "paths";
+
+let activeStatsTab: StatsTab = "relationships";
+let selectedCharacter = "martin";
+
+const characters = [
+  { id: "paul", name: "Paul" },
+  { id: "mark", name: "Mark" },
+  { id: "alice", name: "Alice" },
+  { id: "liz", name: "Liz" },
+  { id: "eric", name: "Eric" },
+  { id: "cecelia", name: "Cecelia" },
+  { id: "martin", name: "Martin" },
+  { id: "isabella", name: "Izzy" }
+];
+
+const app = document.querySelector<HTMLDivElement>("#app")!;
+
+// -------------------------
+// SAVE SYSTEM
+// -------------------------
+
+function saveGame(): void {
+  if (currentScreen === "menu") return;
+
+  const saveData: SaveData = {
+    state: game.getState(),
+    screen: currentScreen
+  };
+
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+  } catch {
+    alert("Unable to save your game. Check your browser storage settings.");
+  }
+}
+
+function loadGame(): SaveData | null {
+  try {
+    const saved = localStorage.getItem(SAVE_KEY);
+
+    if (!saved) return null;
+
+    const data = JSON.parse(saved) as SaveData;
+
+    if (
+      !data.state ||
+      typeof data.state.currentSection !== "string" ||
+      !data.state.relationships ||
+      (data.screen !== "intro" && data.screen !== "story")
+    ) {
+      return null;
+    }
+
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+function hasSave(): boolean {
+  return loadGame() !== null;
+}
+
+// -------------------------
+// MAIN MENU
+// -------------------------
+
+function renderMenu(): void {
+  const continueAvailable = hasSave();
+
+  app.innerHTML = `
+    <main class="menu-container">
+      <div class="menu-content">
+
+        <header class="menu-header">
+          <p class="menu-eyebrow">THE BOOKS OF FATE</p>
+          <h1>A Night In Angst</h1>
+          <div class="title-divider"></div>
+          <p class="menu-subtitle">A branching survival horror story</p>
+        </header>
+
+        <div class="menu-buttons">
+          <button class="menu-button primary" id="new-game">
+            New Game
+          </button>
+
+          <button
+            class="menu-button"
+            id="continue"
+            ${continueAvailable ? "" : "disabled"}
+          >
+            Continue
+          </button>
+        </div>
+
+        <footer class="menu-footer">
+          <p>Written by Interactive Woozle</p>
+        </footer>
+
+      </div>
+    </main>
+  `;
+
+  document.querySelector("#new-game")!.addEventListener("click", () => {
+    if (
+      hasSave() &&
+      !confirm("Starting a new game will overwrite your current progress. Continue?")
+    ) {
+      return;
+    }
+
+    game = new GameEngine();
+    currentScreen = "prelude";
+
+    saveGame();
+    render();
+  });
+
+  document.querySelector("#continue")!.addEventListener("click", () => {
+    const saved = loadGame();
+
+    if (!saved) return;
+
+    game = new GameEngine(saved.state);
+    currentScreen = saved.screen;
+
+    render();
+  });
+}
+
+// -------------------------
+// CHARACTER INTRODUCTION
+// -------------------------
+
+function renderPrelude(): void {
+  app.innerHTML = `
+    <main class="game-container">
+      <section class="intro-panel">
+
+        <p class="chapter-label">THE BOOKS OF FATE</p>
+
+        <h1 class="character-name">A Night In Angst</h1>
+
+        <div class="title-divider"></div>
+
+        <div class="intro-description">
+          <p>
+            It has been dark for several hours. An old red car
+            is driving down Shadow Rd. In the front sit two
+            teenagers, on their way to Scarlet Woods Campgrounds
+            to spend a week with their friends.
+          </p>
+
+          <p>
+            Martin is driving, while his girlfriend, Isabella,
+            looks at the map on her phone. Both are starting
+            to realize they are somewhat lost.
+          </p>
+        </div>
+
+        <button class="proceed-button" id="proceed">
+          Continue
+        </button>
+
+      </section>
+    </main>
+  `;
+
+  document.querySelector("#proceed")!.addEventListener("click", () => {
+    currentScreen = "intro";
+    saveGame();
+    render();
+  });
+}
+
+
+function renderIntro(): void {
+  app.innerHTML = `
+    <main class="game-container">
+
+      <div class="intro-panel">
+
+        <p class="chapter-label">PROLOGUE</p>
+
+        <div class="character-symbol">M</div>
+
+        <p class="character-label">YOU ARE PLAYING AS</p>
+
+        <h1 class="character-name">Martin</h1>
+
+        <div class="title-divider"></div>
+
+        <p class="intro-location">SHADOW ROAD</p>
+        <p class="intro-time">11:23 PM · MAY 29, 2021</p>
+
+        <div class="intro-description">
+          <p>
+            You are Martin. You're driving down Shadow Road
+            with your girlfriend, Isabella.
+          </p>
+
+          <p>
+            The two of you are on your way to Scarlet Woods
+            Campgrounds to spend two weeks with your friends.
+            Unfortunately, you're beginning to realize that
+            you're lost.
+          </p>
+        </div>
+
+        <button class="proceed-button" id="proceed">
+          Proceed
+        </button>
+
+      </div>
+
+      <footer class="game-footer">
+        <p>The Books of Fate: A Night In Angst</p>
+        <p>Written by Interactive Woozle</p>
+      </footer>
+
+    </main>
+  `;
+
+  document.querySelector("#proceed")!.addEventListener("click", () => {
+    currentScreen = "story";
+    saveGame();
+    render();
+  });
+}
+
+// -------------------------
+// STORY
+// -------------------------
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, character => {
+    const entities: Record<string, string> = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    };
+
+    return entities[character];
+  });
+}
+
+function renderStory(): void {
+  const section = game.getCurrentSection();
+
+  if (!section) {
+    app.innerHTML = "<h1>Section not found.</h1>";
+    return;
+  }
+
+  const relationshipUpdates = game.getState().pendingRelationshipUpdates;
+
+  const discoveryNotification = game.getState().pendingDiscoveryNotification;
+
+  const paragraphs = section.text
+    .split("\n\n")
+    .map(paragraph => `<p>${escapeHtml(paragraph)}</p>`)
+    .join("");
+
+  app.innerHTML = `
+    <main class="game-container">
+
+      <header class="story-header">
+        <div>
+          <h1>A Night In Angst</h1>
+          <p class="subtitle">The Books of Fate</p>
+        </div>
+
+        <div class="header-buttons">
+          <button class="menu-return-button" id="open-stats">
+            Stats
+          </button>
+
+          <button class="menu-return-button" id="return-menu">
+            Menu
+          </button>
+        </div>
+      </header>
+
+      <section class="story-panel">
+
+        <div class="chapter-label">${section.chapter} - ${section.character}</div>
+
+        ${relationshipUpdates.map(update => {
+          const from = update.from === "isabella"
+            ? "Izzy"
+            : update.from.charAt(0).toUpperCase() + update.from.slice(1);
+
+          const to = update.to === "isabella"
+            ? "Izzy"
+            : update.to.charAt(0).toUpperCase() + update.to.slice(1);
+
+          const improved = update.amount > 0;
+
+          return `
+            <div class="relationship-notification ${improved ? "improved" : "worsened"}">
+              <div class="relationship-heading">
+                <span>Relationship Update</span>
+                <span class="relationship-indicator">
+                  ${improved ? "Improved" : "Worsened"}
+                </span>
+              </div>
+
+              <div class="relationship-characters">
+                ${from} → ${to}
+              </div>
+
+              <p>
+                ${from}'s relationship with ${to}
+                has ${improved ? "improved" : "worsened"}.
+              </p>
+            </div>
+          `;
+        }).join("")}
+
+        ${discoveryNotification ? `
+          <div class="book-notification">
+            <div class="book-notification-heading">
+              <span>
+                ${discoveryNotification.type === "book"
+                  ? "Book of Fate Discovered"
+                  : "Clue Discovered"}
+              </span>
+
+              <span class="book-notification-type">
+                ${discoveryNotification.type === "book" ? "Discovery" : "Clue"}
+              </span>
+            </div>
+
+            <div class="book-notification-title">
+              ${escapeHtml(discoveryNotification.title)}
+            </div>
+
+            <p>
+              ${escapeHtml(discoveryNotification.description)}
+            </p>
+          </div>
+        ` : ""}
+
+        <div class="story-text">
+          ${paragraphs}
+        </div>
+
+        ${section.vision ? `
+          <div class="vision-box">
+            <div class="vision-heading">A Vision of Fate</div>
+            <div class="vision-content">
+              ${escapeHtml(section.vision)}
+            </div>
+          </div>
+        ` : ""}
+
+        ${section.tutorial ? `
+          <div class="tutorial-box">
+            <div class="tutorial-icon">i</div>
+            <p>${escapeHtml(section.tutorial)}</p>
+          </div>
+        ` : ""}
+
+        ${section.exploration ? `
+          <div class="exploration-controls">
+            <h3>EXPLORE</h3>
+            <p>Pick a number from 1–10.</p>
+
+            <div class="exploration-input">
+              <input
+                type="number"
+                id="exploration-number"
+                min="1"
+                max="10"
+                placeholder="1–10"
+              />
+
+              <button class="choice-button" id="explore-button">
+                Explore
+              </button>
+            </div>
+          </div>
+        ` : `
+          <div class="choices">
+            ${section.choices
+              .map((choice, index) => `
+                <button class="choice-button" data-choice="${index}">
+                  ${escapeHtml(choice.text)}
+                </button>
+              `)
+              .join("")}
+          </div>
+        `}
+
+      </section>
+
+      <footer class="game-footer">
+        <p>The Books of Fate: A Night In Angst</p>
+        <p>Written by Interactive Woozle</p>
+      </footer>
+
+    </main>
+  `;
+
+  document.querySelector("#return-menu")!.addEventListener("click", () => {
+    currentScreen = "menu";
+    render();
+  });
+
+  document.querySelector("#open-stats")!.addEventListener("click", () => {
+    activeStatsTab = "relationships";
+    renderStatsOverlay();
+  });
+
+  app.querySelectorAll<HTMLButtonElement>("[data-choice]")
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        const index = Number(button.dataset.choice);
+
+        if (game.choose(index)) {
+          saveGame();
+          render();
+        } else {
+          alert("That section hasn't been added yet.");
+        }
+      });
+    });
+  
+  const exploreButton =
+    document.querySelector<HTMLButtonElement>("#explore-button");
+
+  if (exploreButton) {
+    exploreButton.addEventListener("click", () => {
+      const input =
+        document.querySelector<HTMLInputElement>("#exploration-number");
+
+      if (!input) return;
+
+      const number = Number(input.value);
+
+      if (
+        !Number.isInteger(number) ||
+        number < 1 ||
+        number > 10 ||
+        input.value.trim() === ""
+      ) {
+        alert("Please enter a number between 1 and 10.");
+        return;
+      }
+
+      game.explore(number);
+      saveGame();
+      render();
+    });
+  }
+}
+
+// -------------------------
+// STATS OVERLAY
+// -------------------------
+
+function renderStatsOverlay(): void {
+  const existingOverlay = document.querySelector("#stats-overlay");
+  existingOverlay?.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "stats-overlay";
+  overlay.className = "stats-overlay";
+
+  overlay.innerHTML = `
+    <div class="stats-panel">
+
+      <header class="stats-header">
+        <div>
+          <p class="chapter-label">PLAYER RECORD</p>
+          <h2>Statistics</h2>
+        </div>
+
+        <button class="stats-close" id="close-stats">
+          X
+        </button>
+      </header>
+
+      <nav class="stats-tabs">
+        <button data-tab="relationships">Relationships</button>
+        <button data-tab="clues">Clues</button>
+        <button data-tab="books">Books of Fate</button>
+        <button data-tab="paths">Paths</button>
+      </nav>
+
+      <div id="stats-content"></div>
+
+    </div>
+  `;
+
+  app.appendChild(overlay);
+
+  overlay.querySelector("#close-stats")!
+    .addEventListener("click", closeStats);
+
+  overlay.querySelectorAll<HTMLButtonElement>("[data-tab]")
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        activeStatsTab = button.dataset.tab as StatsTab;
+        renderStatsContent();
+      });
+    });
+
+  renderStatsContent();
+}
+
+function closeStats(): void {
+  document.querySelector("#stats-overlay")?.remove();
+}
+
+function renderStatsContent(): void {
+  const content = document.querySelector<HTMLDivElement>(
+    "#stats-content"
+  );
+
+  if (!content) return;
+
+  document.querySelectorAll<HTMLButtonElement>("[data-tab]")
+    .forEach(button => {
+      button.classList.toggle(
+        "active",
+        button.dataset.tab === activeStatsTab
+      );
+    });
+
+  switch (activeStatsTab) {
+    case "relationships":
+      content.innerHTML = renderRelationships();
+
+      content.querySelectorAll<HTMLButtonElement>("[data-character]")
+        .forEach(button => {
+          button.addEventListener("click", () => {
+            selectedCharacter = button.dataset.character!;
+            renderStatsContent();
+          });
+        });
+      break;
+
+    case "clues":
+      content.innerHTML = renderClues();
+      break;
+
+    case "books":
+      content.innerHTML = renderBooks();
+      break;
+
+    case "paths":
+      content.innerHTML = renderPaths();
+      break;
+  }
+}
+
+
+function renderRelationships(): string {
+  const relationships =
+    game.getState().relationships[selectedCharacter] ?? {};
+
+  const characterButtons = characters.map(character => `
+    <button
+      class="character-tab ${selectedCharacter === character.id ? "active" : ""}"
+      data-character="${character.id}"
+    >
+      ${character.name}
+    </button>
+  `).join("");
+
+  const relationshipRows = characters
+    .filter(character => character.id !== selectedCharacter)
+    .map(character => {
+      const value = relationships[character.id];
+
+      if (value === null || value === undefined) {
+        return `
+          <div class="relationship-entry unknown">
+            <div class="relationship-entry-header">
+              <span>${character.name}</span>
+              <span class="relationship-status">Unknown</span>
+            </div>
+
+            <p>No established relationship.</p>
+          </div>
+        `;
+      }
+
+      // Visual range: -10 to 30.
+      // Actual relationship value is never modified.
+      const percentage = Math.max(
+        0,
+        Math.min(100, ((value + 10) / 40) * 100)
+      );
+
+      return `
+        <div class="relationship-entry">
+          <div class="relationship-entry-header">
+            <span>${character.name}</span>
+          </div>
+
+          <div class="relationship-bar">
+            <div
+              class="relationship-fill"
+              style="width: ${percentage}%"
+            ></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+  return `
+    <section class="stats-section">
+
+      <h3>Character Relationships</h3>
+
+      <div class="character-tabs">
+        ${characterButtons}
+      </div>
+
+      <div class="relationship-list">
+        ${relationshipRows}
+      </div>
+
+    </section>
+  `;
+}
+
+function renderClues(): string {
+  const clues = game.getState().clues;
+
+  // These are the currently defined clue slots.
+  const totalSlots = 4;
+
+  let slots = "";
+
+  for (let i = 1; i <= totalSlots; i++) {
+    const clue = clues.find(item => item.id === String(i));
+
+    slots += `
+      <div class="collection-slot ${clue ? "discovered" : "undiscovered"}">
+        ${clue
+          ? `
+            <span class="slot-number">CLUE ${i}</span>
+            <span class="slot-status">Discovered</span>
+          `
+          : `
+            <span class="slot-number">CLUE ${i}</span>
+            <span class="slot-status">Undiscovered</span>
+          `
+        }
+      </div>
+    `;
+  }
+
+  return `
+    <section class="stats-section">
+      <h3>Clue Journal</h3>
+      <p class="stats-description">
+        Discover clues throughout your journey.
+      </p>
+
+      <div class="collection-grid">
+        ${slots}
+      </div>
+    </section>
+  `;
+}
+
+function renderBooks(): string {
+  const books = game.getState().books;
+
+  const colors = [
+    { id: "black", name: "Black", meaning: "Death" },
+    { id: "white", name: "White", meaning: "Survival" },
+    { id: "red", name: "Red", meaning: "Warning" },
+    { id: "blue", name: "Blue", meaning: "Fortune" },
+    { id: "yellow", name: "Yellow", meaning: "Uncertainty" }
+  ];
+
+  return `
+    <section class="stats-section">
+      <h3>Books of Fate</h3>
+      <p class="stats-description">
+        Discover the books and uncover their visions.
+      </p>
+
+      <div class="books-grid">
+        ${colors.map(color => {
+          const discovered = books.filter(
+            book => book.id.toLowerCase().startsWith(color.id)
+          );
+
+          return `
+            <div class="book-slot ${color.id} ${discovered.length ? "discovered" : ""}">
+              <div class="book-cover">
+                <span>${discovered.length ? discovered.length : "?"}</span>
+              </div>
+
+              <strong>${color.name}</strong>
+              <span>${color.meaning}</span>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderPaths(): string {
+  const paths = game.getState().paths;
+
+  if (paths.length === 0) {
+    return `
+      <section class="stats-section">
+        <h3>Paths</h3>
+        <div class="empty-state">
+          <p>No paths have been discovered yet.</p>
+        </div>
+      </section>
+    `;
+  }
+
+  return `
+    <section class="stats-section">
+      <h3>Paths</h3>
+
+      <div class="path-list">
+        ${paths.map(path => `
+          <article class="path-entry">
+            <h4>${path.title}</h4>
+
+            <div class="path-updates">
+              ${path.updates.map(update => `
+                <div class="path-update">
+                  <span class="path-chapter">${update.chapter}</span>
+                  <p>${update.description}</p>
+                </div>
+              `).join("")}
+            </div>
+          </article>
+        `).join("")}
+      </div>
+    </section>
+  `;
+}
+
+// -------------------------
+// SCREEN NAVIGATION
+// -------------------------
+
+function render(): void {
+  switch (currentScreen) {
+    case "menu":
+      renderMenu();
+      break;
+
+    case "prelude":
+      renderPrelude();
+      break;
+
+    case "intro":
+      renderIntro();
+      break;
+
+    case "story":
+      renderStory();
+      break;
+  }
+}
+
+render();
