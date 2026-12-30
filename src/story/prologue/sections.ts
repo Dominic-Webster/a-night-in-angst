@@ -336,5 +336,142 @@ There is indeed a wrecked car, but it looks like it's been there for years. Gras
     ],
     chapter: "PROLOGUE",
     character: "MARTIN"
-  }
+  },
+
+  "Pr.10": {
+    id: "Pr.10",
+    text: `“I believe you. Maybe it was just your mind playing tricks on you, but I believe you saw, or thought you saw, something.” You say.
+
+“You think I'm seeing things now?” Izzy asks.
+
+“No, I think you're tired. We need to get some sleep soon.” You reply.
+
+Izzy shakes her head, and sighs. “Yeah. Let's just get out of here, this is stupid.”
+
+Izzy turns away. You look back at the wreck.`,
+    choices: [
+      { text: "Explore Wreck", nextSection: "Pr.12" },
+      { text: "Return To Car", nextSection: "Pr.15" }
+    ],
+    chapter: "PROLOGUE",
+    character: "MARTIN",
+    relationshipChanges: [
+        { from: "isabella", to: "martin", amount: 1 },
+        { from: "martin", to: "isabella", amount: 1 }
+    ]
+  },
+
+  "Pr.11": {
+    id: "Pr.11",
+    text: `“Sure. Is this, like, some prank you're trying to pull on me? It's not very funny.” You say.
+
+“Um, no. I saw a wreck!” Izzy replies.
+
+“Sure.” You sigh.
+
+Izzy shakes her head. “Let's just get back to the car. It's too late to deal with this.” She turns away.
+
+You look back at the wreck.`,
+    choices: [
+      { text: "Explore Wreck", nextSection: "Pr.12" },
+      { text: "Return To Car", nextSection: "Pr.15" }
+    ],
+    chapter: "PROLOGUE",
+    character: "MARTIN",
+    relationshipChanges: [
+        { from: "isabella", to: "martin", amount: -1 },
+        { from: "martin", to: "isabella", amount: -1 }
+    ]
+  },
+
+  "Pr.12": {
+    id: "Pr.12",
+    text: `You try opening one of the doors. With a lot of screeching, the door finally opens.
+
+“What have you got inside you?” You mutter, and peer in.`,
+    
+    exploration: {
+        successPercent: 9,
+        successSection: "Pr.12.1",
+        failureSection: "Pr.12.2"
+    },
+
+    choices: [],
+    chapter: "PROLOGUE",
+    character: "MARTIN"
+  },
+
+  "Pr.12.1": {
+    id: "Pr.12.1",
+    text: `You spot something under the seat. Reaching down, you pull out a large wrench.
+
+“Wow. This thing's got some weight to it.”`,
+
+    choices: [
+        { text: "Keep Wrench", nextSection: "Pr.13" },
+        { text: "Leave Wrench", nextSection: "Pr.14" }
+    ],
+    chapter: "PROLOGUE",
+    character: "MARTIN"
+  },
+
+    "Pr.12.2": {
+    id: "Pr.12.2",
+    text: `The car holds nothing of interest, other than a dead mouse on the front seat.
+
+“Oh, well. What would be in here anyway.” You mutter, and back out.
+
+You close the door, and follow after Izzy.`,
+    choices: [
+        { text: "Continue", nextSection: "Pr.15" }
+    ],
+    chapter: "PROLOGUE",
+    character: "MARTIN"
+  },
+
+  "Pr.13": {
+    id: "Pr.13",
+    text: ``,
+    tutorial: `Some choices are more impactful than others. When such a choice is made, future events will be heavily influenced by the path chosen.`,
+    choices: [
+        { text: "Continue", nextSection: "Pr.13.1" }
+    ],
+    chapter: "PROLOGUE",
+    character: "MARTIN"
+  },
+
+  "Pr.13.1": {
+    id: "Pr.13.1",
+    text: `“No sense leaving this here.” You mutter, and back out.
+
+You close the door, and follow after Izzy.`,
+    choices: [
+        { text: "Continue", nextSection: "Pr.15" }
+    ],
+    chapter: "PROLOGUE",
+    character: "MARTIN"
+  },
+
+  "Pr.14": {
+    id: "Pr.14",
+    text: ``,
+    tutorial: `Some choices are more impactful than others. When such a choice is made, future events will be heavily influenced by the path chosen.`,
+    choices: [
+        { text: "Continue", nextSection: "Pr.14.1" }
+    ],
+    chapter: "PROLOGUE",
+    character: "MARTIN"
+  },
+
+  "Pr.14.1": {
+    id: "Pr.14.1",
+    text: `“What would I even use this for?” You think, setting the wrench down and backing out.
+
+You close the door, and follow after Izzy.`,
+    choices: [
+        { text: "Continue", nextSection: "Pr.15" }
+    ],
+    chapter: "PROLOGUE",
+    character: "MARTIN"
+  },
 };

@@ -8,6 +8,8 @@ export interface GameState {
 
   pendingDiscoveryNotification: DiscoveryNotification | null;
 
+  pendingPathNotifications: string[];
+
   clues: Discovery[];
 
   books: Discovery[];
@@ -62,6 +64,7 @@ export function createInitialGameState(): GameState {
 
     pendingRelationshipUpdates: [],
     pendingDiscoveryNotification: null,
+    pendingPathNotifications: [],
     clues: [],
     books: [],
     paths: []
@@ -126,4 +129,30 @@ export function discoverClue(
   });
 
   return true;
+}
+
+export function activatePath(
+  state: GameState,
+  id: string,
+  title: string,
+  description: string,
+  chapter: string
+): void {
+  let path = state.paths.find(path => path.id === id);
+
+  if (!path) {
+    path = {
+      id,
+      title,
+      updates: []
+    };
+
+    state.paths.push(path);
+  }
+
+  path.updates.push({
+    description,
+    chapter,
+    timestamp: new Date().toISOString()
+  });
 }

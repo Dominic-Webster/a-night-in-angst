@@ -859,3 +859,80 @@ button {
   color: #c3bac8;
   line-height: 1.6;
 }
+
+.discovered-book-button {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px;
+  color: #e0d5e6;
+  background: rgba(128, 98, 142, 0.15);
+  border: 1px solid #62536f;
+  border-radius: 5px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.discovered-book-button:hover {
+  background: rgba(128, 98, 142, 0.3);
+}
+
+.vision-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(4px);
+}
+
+.vision-modal {
+  width: 100%;
+  max-width: 600px;
+  padding: 30px;
+  text-align: center;
+  background: #211c25;
+  border: 1px solid #80628e;
+  border-radius: 10px;
+}
+
+.vision-meaning {
+  color: #c85b64;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+.vision-modal .vision-box {
+  margin: 20px auto;
+}
+
+.vision-modal .choice-button {
+  width: 100%;
+}
+
+.path-notification {
+  margin-bottom: 15px;
+  margin-top: 10px;
+  padding: 18px 22px;
+  background: rgba(128, 98, 142, 0.10);
+  border: 1px solid rgba(128, 98, 142, 0.45);
+  border-radius: 6px;
+}
+
+.path-notification-heading {
+  margin-bottom: 8px;
+  color: #c9a5dc;
+  font-size: 0.8rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.path-notification-title {
+  color: #eee5f2;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.4rem;
+}

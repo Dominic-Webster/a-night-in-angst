@@ -34,6 +34,18 @@ const characters = [
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 
+const bookVisions: Record<string, {
+  title: string;
+  meaning: string;
+  vision: string;
+}> = {
+  "red-1": {
+    title: "Red Book 1",
+    meaning: "Warning",
+    vision: "Izzy struggles with a hooded figure holding her. The figure holds a rag to Izzy’s face. Izzy tries to fight, but slowly falls limp."
+  }
+};
+
 // -------------------------
 // SAVE SYSTEM
 // -------------------------
@@ -277,6 +289,8 @@ function renderStory(): void {
 
   const discoveryNotification = game.getState().pendingDiscoveryNotification;
 
+  const pathNotifications = game.getState().pendingPathNotifications;
+
   const paragraphs = section.text
     .split("\n\n")
     .map(paragraph => `<p>${escapeHtml(paragraph)}</p>`)
@@ -361,6 +375,18 @@ function renderStory(): void {
             </p>
           </div>
         ` : ""}
+
+        ${pathNotifications.map((notification, index) => `
+          <div class="path-notification">
+            <div class="path-notification-heading">
+              ${index === 0 ? "Path Chosen" : "Important Decision"}
+            </div>
+
+            <div class="path-notification-title">
+              ${escapeHtml(notification)}
+            </div>
+          </div>
+        `).join("")}
 
         <div class="story-text">
           ${paragraphs}
@@ -568,6 +594,17 @@ function renderStatsContent(): void {
 
     case "books":
       content.innerHTML = renderBooks();
+
+      content.querySelectorAll<HTMLButtonElement>("[data-book-id]")
+        .forEach(button => {
+          button.addEventListener("click", () => {
+            const bookId = button.dataset.bookId;
+
+            if (bookId) {
+              showBookVision(bookId);
+            }
+          });
+        });
       break;
 
     case "paths":
@@ -716,17 +753,70 @@ function renderBooks(): string {
           return `
             <div class="book-slot ${color.id} ${discovered.length ? "discovered" : ""}">
               <div class="book-cover">
-                <span>${discovered.length ? discovered.length : "?"}</span>
+                <span>${discovered.length || "?"}</span>
               </div>
 
               <strong>${color.name}</strong>
               <span>${color.meaning}</span>
+
+              ${discovered.map(book => {
+                const details = bookVisions[book.id];
+
+                if (!details) return "";
+
+                return `
+                  <button
+                    class="discovered-book-button"
+                    data-book-id="${escapeHtml(book.id)}"
+                  >
+                    ${escapeHtml(details.title)}
+                  </button>
+                `;
+              }).join("")}
             </div>
           `;
         }).join("")}
       </div>
     </section>
   `;
+}
+
+function showBookVision(bookId: string): void {
+  const book = bookVisions[bookId];
+
+  if (!book) return;
+
+  const overlay = document.createElement("div");
+  overlay.className = "vision-overlay";
+
+  overlay.innerHTML = `
+    <div class="vision-modal">
+      <div class="vision-heading">
+        ${escapeHtml(book.title)}
+      </div>
+
+      <div class="vision-meaning">
+        ${escapeHtml(book.meaning)}
+      </div>
+
+      <div class="vision-box">
+        <div class="vision-content">
+          ${escapeHtml(book.vision)}
+        </div>
+      </div>
+
+      <button class="choice-button" id="close-vision">
+        Close
+      </button>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  overlay.querySelector("#close-vision")!
+    .addEventListener("click", () => {
+      overlay.remove();
+    });
 }
 
 function renderPaths(): string {
