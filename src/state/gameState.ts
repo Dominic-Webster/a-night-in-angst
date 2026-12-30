@@ -1,6 +1,9 @@
 
 export interface GameState {
   currentSection: string;
+  currentPart: string;
+
+  activeIntro: string | null;
 
   relationships: Record<string, Record<string, number | null>>;
 
@@ -15,6 +18,8 @@ export interface GameState {
   books: Discovery[];
 
   paths: Path[];
+
+  roomArrangement: "one-room" | "two-rooms" | null;
 }
 
 export interface RelationshipUpdate {
@@ -51,6 +56,8 @@ export interface PathUpdate {
 export function createInitialGameState(): GameState {
   return {
     currentSection: "opening",
+    currentPart: "Prologue - Part 1",
+    activeIntro: "prologue-part1",
 
     relationships: {
       martin: {
@@ -67,7 +74,9 @@ export function createInitialGameState(): GameState {
     pendingPathNotifications: [],
     clues: [],
     books: [],
-    paths: []
+    paths: [],
+
+    roomArrangement: null
   };
 }
 

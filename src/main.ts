@@ -1,4 +1,4 @@
-
+import { getStoryPart, getStoryPartForSection } from "./story/storyRegistry";
 import "./style.css";
 import { GameEngine } from "./engine/gameEngine";
 import type { GameState } from "./state/gameState";
@@ -77,9 +77,29 @@ function loadGame(): SaveData | null {
       !data.state ||
       typeof data.state.currentSection !== "string" ||
       !data.state.relationships ||
-      (data.screen !== "intro" && data.screen !== "story")
+      !["prelude", "intro", "story"].includes(data.screen)
     ) {
       return null;
+    }
+
+    const part = getStoryPartForSection(
+      data.state.currentSection
+    );
+
+    if (!part) return null;
+
+    // Restore the correct part from the current section.
+    data.state.currentPart = part.title;
+
+    // Support saves created before activeIntro was added.
+    if (data.screen === "intro" || data.screen === "prelude") {
+      const introId = data.state.activeIntro ?? part.introId;
+
+      if (!getStoryPart(introId)) return null;
+
+      data.state.activeIntro = introId;
+    } else {
+      data.state.activeIntro = null;
     }
 
     return data;
@@ -206,54 +226,49 @@ function renderPrelude(): void {
 
 
 function renderIntro(): void {
+  const introId = game.getState().activeIntro;
+
+  if (!introId) {
+    app.innerHTML = "<h1>Introduction not found.</h1>";
+    return;
+  }
+
+  const part = getStoryPart(introId);
+
+  if (!part) {
+    app.innerHTML = "<h1>Introduction not found.</h1>";
+    return;
+  }
+
+  const intro = part.intro;
+
   app.innerHTML = `
     <main class="game-container">
+      <section class="intro-panel">
 
-      <div class="intro-panel">
+        <p class="chapter-label">${part.title}</p>
 
-        <p class="chapter-label">PROLOGUE</p>
-
-        <div class="character-symbol">M</div>
-
-        <p class="character-label">YOU ARE PLAYING AS</p>
-
-        <h1 class="character-name">Martin</h1>
+        <h1 class="character-name">${intro.character}</h1>
 
         <div class="title-divider"></div>
 
-        <p class="intro-location">SHADOW ROAD</p>
-        <p class="intro-time">11:23 PM · MAY 29, 2021</p>
-
-        <div class="intro-description">
-          <p>
-            You are Martin. You're driving down Shadow Road
-            with your girlfriend, Isabella.
-          </p>
-
-          <p>
-            The two of you are on your way to Scarlet Woods
-            Campgrounds to spend two weeks with your friends.
-            Unfortunately, you're beginning to realize that
-            you're lost.
-          </p>
+        <div class="intro-details">
+          <p>${intro.location}</p>
+          <p>${intro.time}</p>
         </div>
 
         <button class="proceed-button" id="proceed">
-          Proceed
+          Continue
         </button>
 
-      </div>
-
-      <footer class="game-footer">
-        <p>The Books of Fate: A Night In Angst</p>
-        <p>Written by Interactive Woozle</p>
-      </footer>
-
+      </section>
     </main>
   `;
 
   document.querySelector("#proceed")!.addEventListener("click", () => {
+    game.getState().activeIntro = null;
     currentScreen = "story";
+
     saveGame();
     render();
   });
@@ -408,10 +423,17 @@ function renderStory(): void {
           </div>
         ` : ""}
 
-        ${section.exploration ? `
+        ${section.action ? `
           <div class="exploration-controls">
-            <h3>EXPLORE</h3>
-            <p>Pick a number from 1–10.</p>
+            <h3>
+              ${section.action.type === "explore" ? "EXPLORE" : "REACT"}
+            </h3>
+            
+            <p>
+              ${section.action.type === "explore"
+                ? "Pick a number from 1-0."
+                : "React! Pick a number from 1-10."}
+            </p>
 
             <div class="exploration-input">
               <input
@@ -419,11 +441,11 @@ function renderStory(): void {
                 id="exploration-number"
                 min="1"
                 max="10"
-                placeholder="1–10"
+                placeholder="1-10"
               />
 
               <button class="choice-button" id="explore-button">
-                Explore
+                 ${section.action.type === "explore" ? "Explore" : "React"}
               </button>
             </div>
           </div>
@@ -465,6 +487,10 @@ function renderStory(): void {
         const index = Number(button.dataset.choice);
 
         if (game.choose(index)) {
+          if (game.getState().activeIntro) {
+            currentScreen = "intro";
+          } 
+
           saveGame();
           render();
         } else {
@@ -495,7 +521,7 @@ function renderStory(): void {
         return;
       }
 
-      game.explore(number);
+      game.performAction(number);
       saveGame();
       render();
     });

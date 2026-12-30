@@ -1,7 +1,10 @@
 import {
-    prologueSections,
-    type StorySection
-} from "../story/prologue/sections";
+  getStoryPart,
+  getStorySection,
+  getStoryPartForSection
+} from "../story/storyRegistry";
+
+import type { StorySection } from "../story/storyTypes";
 
 import {
     createInitialGameState,
@@ -22,6 +25,8 @@ export class GameEngine {
             ? {
                 ...defaults,
                 ...JSON.parse(JSON.stringify(initialState)),
+                currentPart: initialState.currentPart ?? "Prologue - Part 1",
+                activeIntro: initialState.activeIntro ?? null,
                 pendingRelationshipUpdates:
                     initialState.pendingRelationshipUpdates ?? [],
                 pendingDiscoveryNotification:
@@ -30,13 +35,23 @@ export class GameEngine {
                     initialState.pendingPathNotifications ?? [],
                 clues: initialState.clues ?? [],
                 books: initialState.books ?? [],
-                paths: initialState.paths ?? []
+                paths: initialState.paths ?? [],
+
+                roomArrangement: initialState.roomArrangement ?? null,
             }
             : defaults;
+        
+        const currentPart = getStoryPartForSection(
+            this.state.currentSection
+        );
+
+        if (currentPart) {
+            this.state.currentPart = currentPart.title;
+        }
     }
 
     getCurrentSection(): StorySection | undefined {
-        return prologueSections[this.state.currentSection];
+        return getStorySection(this.state.currentSection);
     }
 
     getState(): GameState {
@@ -52,127 +67,194 @@ export class GameEngine {
 
         if (!choice) return false;
 
-        const nextSection = prologueSections[choice.nextSection];
+        // Check whether the destination is another story part.
+        const nextPart = getStoryPart(choice.nextSection);
 
-        if (!nextSection) {
-            console.warn(
-                `Section ${choice.nextSection} has not been implemented yet.`
-            );
-            return false;
+        if (nextPart) {
+            const startSection =
+                typeof nextPart.startSection === "function"
+                    ? nextPart.startSection({
+                        roomArrangement: this.state.roomArrangement
+                      })
+                    : nextPart.startSection;
+
+            if (!nextPart.sections[startSection]) {
+                console.warn(
+                    `Starting section ${startSection} was not found in ${nextPart.title}.`
+                );
+                return false;
+            }
+
+            this.state.currentPart = nextPart.title;
+            this.state.currentSection = startSection;
+            this.state.activeIntro = nextPart.introId;
+        } else {
+            const nextSection = getStorySection(choice.nextSection);
+
+            if (!nextSection) {
+                console.warn(
+                    `Section ${choice.nextSection} has not been implemented yet.`
+                );
+                return false;
+            }
+
+            this.state.currentSection = choice.nextSection;
+            this.state.activeIntro = null;
         }
-
-        this.state.currentSection = choice.nextSection;
 
         this.state.pendingDiscoveryNotification = null;
         this.state.pendingPathNotifications = [];
 
-        this.checkDiscoveries(this.state.currentSection)
+        this.applySectionEffects(this.state.currentSection);
 
         this.state.pendingRelationshipUpdates = [];
 
-        for (const change of nextSection.relationshipChanges ?? []) {
-        changeRelationship(
-            this.state,
-            change.from,
-            change.to,
-            change.amount
-        );
+        const nextSectionData = this.getCurrentSection();
 
-        this.state.pendingRelationshipUpdates.push(change);
+        for (const change of nextSectionData?.relationshipChanges ?? []) {
+            changeRelationship(
+                this.state,
+                change.from,
+                change.to,
+                change.amount
+            );
+
+            this.state.pendingRelationshipUpdates.push(change);
         }
 
         return true;
     }
 
-    explore(number: number): void {
+    performAction(number: number): void {
         const section = this.getCurrentSection();
 
         if (!section) return;
 
-        if (!section.exploration) {
-            throw new Error("Current section does not support exploration.");
+        if (!section.action) {
+            throw new Error("Current section does not support actions.");
         }
 
         if (!Number.isInteger(number) || number < 1 || number > 10) {
             throw new Error("Exploration number must be between 1 and 10.");
         }
 
-        const exploration = section.exploration;
+        const action = section.action;
 
         if (
-            !Number.isInteger(exploration.successPercent) ||
-            exploration.successPercent < 1 ||
-            exploration.successPercent > 10
+            !Number.isInteger(action.successPercent) ||
+            action.successPercent < 1 ||
+            action.successPercent > 10
         ) {
             throw new Error("Success percentage must be between 1 and 10.");
         }
 
         const roll = Math.floor(Math.random() * 10) + 1;
+        const successful = roll <= action.successPercent;
 
-        const successful = roll <= exploration.successPercent;
+        const nextSectionId = successful
+            ? action.successSection
+            : action.failureSection;
 
-        this.state.currentSection = successful
-            ? exploration.successSection
-            : exploration.failureSection;
-        
+        const nextSection = getStorySection(nextSectionId);
+
+        if (!nextSection) {
+            console.warn(`Section ${nextSectionId} has not been implemented yet.`);
+            return;
+        }
+
+        this.state.currentSection = nextSectionId;
+        this.state.activeIntro = null;
+
         this.state.pendingDiscoveryNotification = null;
         this.state.pendingPathNotifications = [];
-
-        this.checkDiscoveries(this.state.currentSection)
-
         this.state.pendingRelationshipUpdates = [];
+
+        this.applySectionEffects(nextSectionId);
+
+        for (const change of nextSection.relationshipChanges ?? []) {
+            changeRelationship(
+                this.state,
+                change.from,
+                change.to,
+                change.amount
+            );
+
+            this.state.pendingRelationshipUpdates.push(change);
+        }
     }
 
-    private checkDiscoveries(section: string): void {
-        switch (section) {
-            case "Pr.9.2":
+    private applySectionEffects(sectionId: string): void {
+        const section = getStorySection(sectionId);
+
+        if (!section?.effects) return;
+
+        for (const effect of section.effects) {
+            switch (effect.type) {
+            case "discover-book": {
                 const discovered = discoverBook(
                     this.state,
-                    "red-1",
-                    "martin",
-                    "Prologue",
-                    "Shadow Road"
+                    effect.id,
+                    effect.discoveredBy,
+                    effect.chapter,
+                    effect.location
                 );
 
                 if (discovered) {
                     this.state.pendingDiscoveryNotification = {
                         type: "book",
-                        title: "Red Book 1",
-                        description: "You've discovered a Book of Fate. Its vision has been added to your collection."
+                        title: effect.title,
+                        description: effect.description
                     };
                 }
 
                 break;
-            
-            case "Pr.13":
+            }
+
+            case "discover-clue": {
+                const discovered = discoverClue(
+                    this.state,
+                    effect.id,
+                    effect.discoveredBy,
+                    effect.chapter,
+                    effect.location
+                );
+
+                if (discovered) {
+                    this.state.pendingDiscoveryNotification = {
+                        type: "clue",
+                        title: effect.title,
+                        description: effect.description
+                    };
+                }
+
+                break;
+            }
+
+            case "activate-path":
                 activatePath(
                     this.state,
-                    "wrench",
-                    "WRENCH",
-                    "Martin chose to keep the wrench.",
-                    "Prologue"
+                    effect.id,
+                    effect.title,
+                    effect.description,
+                    effect.chapter
                 );
 
                 this.state.pendingPathNotifications = [
-                    "Path Chosen: WRENCH",
+                    `Path Chosen: ${effect.title}`,
                     "This Will Have Consequences"
                 ];
+
                 break;
 
-            case "Pr.14":
-                activatePath(
-                    this.state,
-                    "wrench",
-                    "WRENCH",
-                    "Martin chose to leave the wrench in the car.",
-                    "Prologue"
-                );
+            case "set-room-arrangement":
+                this.state.roomArrangement = effect.arrangement;
 
                 this.state.pendingPathNotifications = [
-                    "Path Chosen: WRENCH",
                     "This Will Have Consequences"
                 ];
+
                 break;
+            }
         }
     }
 }
