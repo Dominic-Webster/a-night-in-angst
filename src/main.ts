@@ -2,10 +2,17 @@ import { getStoryPart, getStoryPartForSection } from "./story/storyRegistry";
 import "./style.css";
 import { GameEngine } from "./engine/gameEngine";
 import type { GameState } from "./state/gameState";
+import { createInitialGameState } from "./state/gameState";
 
 const SAVE_KEY = "a-night-in-angst-save";
 
-type Screen = "menu" | "prelude" | "intro" | "story";
+type Screen = 
+  | "menu"
+  | "prelude"
+  | "chapter1-opening"
+  | "intro"
+  | "story"
+  | "prologue-complete";
 type SaveScreen = Exclude<Screen, "menu">;
 
 interface SaveData {
@@ -77,7 +84,7 @@ function loadGame(): SaveData | null {
       !data.state ||
       typeof data.state.currentSection !== "string" ||
       !data.state.relationships ||
-      !["prelude", "intro", "story"].includes(data.screen)
+      !["prelude", "intro", "story", "prologue-complete", "chapter1-opening"].includes(data.screen)
     ) {
       return null;
     }
@@ -91,8 +98,14 @@ function loadGame(): SaveData | null {
     // Restore the correct part from the current section.
     data.state.currentPart = part.title;
 
+    // Restore default health values for older saves.
+    data.state.characterHealth = {
+      ...createInitialGameState().characterHealth,
+      ...data.state.characterHealth
+    };
+
     // Support saves created before activeIntro was added.
-    if (data.screen === "intro" || data.screen === "prelude") {
+    if (data.screen === "intro" || data.screen === "prelude" || data.screen === "chapter1-opening") {
       const introId = data.state.activeIntro ?? part.introId;
 
       if (!getStoryPart(introId)) return null;
@@ -224,6 +237,43 @@ function renderPrelude(): void {
   });
 }
 
+function renderOpeningNarration(): void {
+  const part = getStoryPart(game.getState().activeIntro ?? "");
+
+  if (!part?.openingNarration) {
+    app.innerHTML = "<h1>Opening narration not found.</h1>";
+    return;
+  }
+
+  const paragraphs = part.openingNarration
+    .split("\n\n")
+    .map(paragraph => `<p>${escapeHtml(paragraph)}</p>`)
+    .join("");
+
+  app.innerHTML = `
+    <main class="game-container">
+      <section class="intro-panel">
+
+        <p class="chapter-label">${part.title}</p>
+
+        <div class="intro-description">
+          ${paragraphs}
+        </div>
+
+        <button class="proceed-button" id="proceed">
+          Continue
+        </button>
+
+      </section>
+    </main>
+  `;
+
+  document.querySelector("#proceed")!.addEventListener("click", () => {
+    currentScreen = "intro";
+    saveGame();
+    render();
+  });
+}
 
 function renderIntro(): void {
   const introId = game.getState().activeIntro;
@@ -391,17 +441,25 @@ function renderStory(): void {
           </div>
         ` : ""}
 
-        ${pathNotifications.map((notification, index) => `
-          <div class="path-notification">
-            <div class="path-notification-heading">
-              ${index === 0 ? "Path Chosen" : "Important Decision"}
-            </div>
+        ${pathNotifications.map(notification => {
+            const heading = notification.startsWith("Path Chosen:")
+                ? "Path Chosen"
+                : notification.startsWith("Path Updated")
+                    ? "Path Updated"
+                    : "Important Decision";
 
-            <div class="path-notification-title">
-              ${escapeHtml(notification)}
-            </div>
-          </div>
-        `).join("")}
+            return `
+                <div class="path-notification">
+                    <div class="path-notification-heading">
+                        ${heading}
+                    </div>
+
+                    <div class="path-notification-title">
+                        ${escapeHtml(notification)}
+                    </div>
+                </div>
+            `;
+        }).join("")}
 
         <div class="story-text">
           ${paragraphs}
@@ -426,13 +484,15 @@ function renderStory(): void {
         ${section.action ? `
           <div class="exploration-controls">
             <h3>
-              ${section.action.type === "explore" ? "EXPLORE" : "REACT"}
+              ${section.action.type === "explore" ? "EXPLORE" : section.action.type === "react" ? "REACT" : "ACTION"}
             </h3>
             
             <p>
               ${section.action.type === "explore"
                 ? "Pick a number from 1-0."
-                : "React! Pick a number from 1-10."}
+                : section.action.type === "react"
+                  ? "React! Pick a number from 1-10."
+                  : "Action! Pick a number from 1-10."}
             </p>
 
             <div class="exploration-input">
@@ -445,7 +505,7 @@ function renderStory(): void {
               />
 
               <button class="choice-button" id="explore-button">
-                 ${section.action.type === "explore" ? "Explore" : "React"}
+                 ${section.action.type === "explore" ? "Explore" : section.action.type === "react" ? "React" : "Action"}
               </button>
             </div>
           </div>
@@ -483,20 +543,25 @@ function renderStory(): void {
 
   app.querySelectorAll<HTMLButtonElement>("[data-choice]")
     .forEach(button => {
-      button.addEventListener("click", () => {
-        const index = Number(button.dataset.choice);
+        button.addEventListener("click", () => {
+            const index = Number(button.dataset.choice);
+            const choice = game.getCurrentSection()?.choices[index];
 
-        if (game.choose(index)) {
-          if (game.getState().activeIntro) {
-            currentScreen = "intro";
-          } 
+            if (!choice) return;
 
-          saveGame();
-          render();
-        } else {
-          alert("That section hasn't been added yet.");
-        }
-      });
+            if (game.choose(index)) {
+                if (choice.nextScreen) {
+                    currentScreen = choice.nextScreen;
+                } else if (game.getState().activeIntro) {
+                    currentScreen = "intro";
+                }
+
+                saveGame();
+                render();
+            } else {
+                alert("That section hasn't been added yet.");
+            }
+        });
     });
   
   const exploreButton =
@@ -884,6 +949,45 @@ function renderPaths(): string {
 }
 
 // -------------------------
+// COMPLETION SCREENS
+// -------------------------
+
+function renderPrologueComplete(): void {
+    app.innerHTML = `
+        <main class="game-container">
+            <section class="story-panel">
+                <div class="chapter-label">THE BOOKS OF FATE</div>
+
+                <div class="story-text">
+                    <h1>PROLOGUE COMPLETE</h1>
+                </div>
+
+                <div class="choices">
+                    <button class="choice-button" id="start-chapter-1">
+                        Start Chapter 1
+                    </button>
+                </div>
+            </section>
+        </main>
+    `;
+
+    document.querySelector("#start-chapter-1")!
+      .addEventListener("click", () => {
+          const started = game.startPart("chapter1-part1");
+
+          if (started) {
+              const part = getStoryPart("chapter1-part1");
+
+              currentScreen = part?.openingNarration
+                ? "chapter1-opening"
+                : "intro";
+              saveGame();
+              render();
+          }
+      });
+}
+
+// -------------------------
 // SCREEN NAVIGATION
 // -------------------------
 
@@ -903,6 +1007,14 @@ function render(): void {
 
     case "story":
       renderStory();
+      break;
+    
+    case "chapter1-opening":
+      renderOpeningNarration();
+      break;
+    
+    case "prologue-complete":
+      renderPrologueComplete();
       break;
   }
 }

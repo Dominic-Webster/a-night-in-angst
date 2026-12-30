@@ -7,6 +7,8 @@ export interface GameState {
 
   relationships: Record<string, Record<string, number | null>>;
 
+  characterHealth: Record<string, number>;
+
   pendingRelationshipUpdates: RelationshipUpdate[];
 
   pendingDiscoveryNotification: DiscoveryNotification | null;
@@ -67,6 +69,17 @@ export function createInitialGameState(): GameState {
       isabella: {
         martin: 20
       }
+    },
+
+    characterHealth: {
+        paul: 10,
+        mark: 10,
+        alice: 8,
+        liz: 8,
+        eric: 8,
+        cecelia: 9,
+        martin: 10,
+        isabella: 10
     },
 
     pendingRelationshipUpdates: [],

@@ -58,6 +58,97 @@ export class GameEngine {
         return this.state;
     }
 
+    startPart(partId: string): boolean {
+        const part = getStoryPart(partId);
+
+        if (!part) return false;
+
+        const startSection =
+            typeof part.startSection === "function"
+                ? part.startSection({
+                    roomArrangement: this.state.roomArrangement
+                })
+                : part.startSection;
+
+        if (!part.sections[startSection]) return false;
+
+        this.state.currentPart = part.title;
+        this.state.currentSection = startSection;
+        this.state.activeIntro = part.introId;
+
+        if (partId === "chapter1-part1") {
+            this.state.relationships = {
+                ...this.state.relationships,
+
+                paul: {
+                    alice: 12,
+                    mark: 16,
+                    cecelia: 6,
+                    eric: 12,
+                    liz: 20,
+                    martin: null,
+                    isabella: null
+                },
+
+                alice: {
+                    paul: 10,
+                    mark: 10,
+                    cecelia: 9,
+                    eric: 18,
+                    liz: 16,
+                    martin: null,
+                    isabella: null
+                },
+
+                mark: {
+                    paul: 16,
+                    alice: 11,
+                    cecelia: 19,
+                    eric: 14,
+                    liz: 11,
+                    martin: null,
+                    isabella: null
+                },
+
+                cecelia: {
+                    paul: 2,
+                    alice: 10,
+                    mark: 22,
+                    eric: 11,
+                    liz: 6,
+                    martin: null,
+                    isabella: null
+                },
+
+                eric: {
+                    paul: 13,
+                    alice: 20,
+                    mark: 12,
+                    cecelia: 10,
+                    liz: 11,
+                    martin: null,
+                    isabella: null
+                },
+
+                liz: {
+                    paul: 20,
+                    alice: 17,
+                    mark: 11,
+                    cecelia: 10,
+                    eric: 10,
+                    martin: null,
+                    isabella: null
+                }
+            };
+        }
+
+        this.state.pendingRelationshipUpdates = [];
+        this.state.pendingDiscoveryNotification = null;
+        this.state.pendingPathNotifications = [];
+
+        return true;
+    }
+
     choose(choiceIndex: number): boolean {
         const section = this.getCurrentSection();
 
@@ -67,15 +158,41 @@ export class GameEngine {
 
         if (!choice) return false;
 
+        if (choice.nextScreen) {
+            this.state.pendingDiscoveryNotification = null;
+            this.state.pendingPathNotifications = [];
+            this.state.pendingRelationshipUpdates = [];
+
+            return true;
+        }
+
+        // Resolve conditional destination.
+        let destination = choice.nextSection;
+
+        for (const condition of choice.conditionalNextSections ?? []) {
+            const path = this.state.paths.find(
+                path => path.id === condition.pathId
+            );
+
+            const matches = path?.updates.some(
+                update => update.description === condition.description
+            );
+
+            if (matches) {
+                destination = condition.nextSection;
+                break;
+            }
+        }
+
         // Check whether the destination is another story part.
-        const nextPart = getStoryPart(choice.nextSection);
+        const nextPart = getStoryPart(destination);
 
         if (nextPart) {
             const startSection =
                 typeof nextPart.startSection === "function"
                     ? nextPart.startSection({
                         roomArrangement: this.state.roomArrangement
-                      })
+                    })
                     : nextPart.startSection;
 
             if (!nextPart.sections[startSection]) {
@@ -89,16 +206,16 @@ export class GameEngine {
             this.state.currentSection = startSection;
             this.state.activeIntro = nextPart.introId;
         } else {
-            const nextSection = getStorySection(choice.nextSection);
+            const nextSection = getStorySection(destination);
 
             if (!nextSection) {
                 console.warn(
-                    `Section ${choice.nextSection} has not been implemented yet.`
+                    `Section ${destination} has not been implemented yet.`
                 );
                 return false;
             }
 
-            this.state.currentSection = choice.nextSection;
+            this.state.currentSection = destination;
             this.state.activeIntro = null;
         }
 
@@ -252,6 +369,28 @@ export class GameEngine {
                 this.state.pendingPathNotifications = [
                     "This Will Have Consequences"
                 ];
+
+                break;
+            
+            case "update-path":
+                activatePath(
+                    this.state,
+                    effect.id,
+                    effect.title,
+                    effect.description,
+                    effect.chapter
+                );
+
+                this.state.pendingPathNotifications = [
+                    `Path Updated - ${effect.title}`,
+                    "This Will Have Consequences"
+                ];
+
+                break;
+
+            case "change-health":
+                this.state.characterHealth[effect.character] =
+                    (this.state.characterHealth[effect.character] ?? 0) + effect.amount;
 
                 break;
             }

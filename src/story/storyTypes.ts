@@ -1,10 +1,16 @@
 export interface StoryChoice {
   text: string;
   nextSection: string;
+  conditionalNextSections?: {
+    pathId: string;
+    description: string;
+    nextSection: string;
+  }[];
+  nextScreen?: "prologue-complete";
 }
 
 export interface ActionConfig {
-  type: "explore" | "react";
+  type: "explore" | "react" | "action";
   successPercent: number;
   successSection: string;
   failureSection: string;
@@ -48,6 +54,7 @@ export interface StoryPart {
   startSection: string | ((context: StoryStartContext) => string);
   intro: CharacterIntro;
   sections: Record<string, StorySection>;
+  openingNarration?: string;
 }
 
 export type StoryEffect =
@@ -77,6 +84,18 @@ export type StoryEffect =
       chapter: string;
     }
   | {
+      type: "update-path";
+      id: string;
+      title: string;
+      description: string;
+      chapter: string;
+    }
+  | {
       type: "set-room-arrangement";
       arrangement: "one-room" | "two-rooms";
+    }
+  | {
+      type: "change-health";
+      character: string;
+      amount: number;
     };
