@@ -2,8 +2,16 @@ export interface StoryChoice {
   text: string;
   nextSection: string;
   conditionalNextSections?: {
-    pathId: string;
-    description: string;
+    pathId?: string;
+    description?: string;
+
+    relationship?: {
+      from: string;
+      to: string;
+      operator: "<" | ">" | "<=" | ">=" | "===";
+      value: number;
+    };
+
     nextSection: string;
   }[];
   nextScreen?: "prologue-complete";

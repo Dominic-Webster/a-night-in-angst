@@ -173,13 +173,40 @@ export class GameEngine {
         let destination = choice.nextSection;
 
         for (const condition of choice.conditionalNextSections ?? []) {
-            const path = this.state.paths.find(
-                path => path.id === condition.pathId
-            );
+            let matches = false;
 
-            const matches = path?.updates.some(
-                update => update.description === condition.description
-            );
+            if (condition.relationship) {
+                const { from, to, operator, value } = condition.relationship;
+                const relationship = this.state.relationships[from]?.[to];
+
+                if (relationship !== null && relationship !== undefined) {
+                    switch (operator) {
+                        case "<":
+                            matches = relationship < value;
+                            break;
+                        case ">":
+                            matches = relationship > value;
+                            break;
+                        case "<=":
+                            matches = relationship <= value;
+                            break;
+                        case ">=":
+                            matches = relationship >= value;
+                            break;
+                        case "===":
+                            matches = relationship === value;
+                            break;
+                    }
+                }
+            } else if (condition.pathId && condition.description) {
+                const path = this.state.paths.find(
+                    path => path.id === condition.pathId
+                );
+
+                matches = path?.updates.some(
+                    update => update.description === condition.description
+                ) ?? false;
+            }
 
             if (matches) {
                 destination = condition.nextSection;
