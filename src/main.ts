@@ -55,6 +55,11 @@ const bookVisions: Record<string, {
     title: "Black Book 1",
     meaning: "Death",
     vision: "Paul is on a roof, trying to keep his balance. A gust of wind catches his clothes, and he slips. Paul flies off the roof and lands with a sickening thud."
+  },
+  "red-2": {
+    title: "Red Book 2",
+    meaning: "Warning",
+    vision: "The van is driving along an old back road, when suddenly, it swerves, falling on its side and crashing into a tree."
   }
 };
 
@@ -359,10 +364,13 @@ function renderStory(): void {
       path => path.id === "wrench"
   );
 
-  const pistolTutorial =
-    (section?.id === "Ch1-1.2H.1" ||
-     section?.id === "Ch1-1.2H.2") &&
-    !wrenchPathStarted
+  const pistolPathStarted = game.getState().paths.some(
+      path => path.id === "pistol"
+  );
+
+  const choiceTutorial =
+    ((section?.id === "Ch1-1.2H.1" || section?.id === "Ch1-1.2H.2") && !wrenchPathStarted) ||
+    ((section?.id === "Ch1-1.7" || section?.id === "Ch1-1.8") && !wrenchPathStarted && !pistolPathStarted)
         ? "Some choices are more impactful than others. When such a choice is made, future events will be heavily influenced by the path chosen."
         : null;
 
@@ -490,10 +498,10 @@ function renderStory(): void {
           </div>
         ` : ""}
 
-        ${section.tutorial || pistolTutorial ? `
+        ${section.tutorial || choiceTutorial ? `
           <div class="tutorial-box">
             <div class="tutorial-icon">i</div>
-            <p>${escapeHtml(section.tutorial || pistolTutorial!)}</p>
+            <p>${escapeHtml(section.tutorial || choiceTutorial!)}</p>
           </div>
         ` : ""}
 
@@ -553,6 +561,12 @@ function renderStory(): void {
   });
 
   document.querySelector("#open-stats")!.addEventListener("click", () => {
+    const currentCharacter = game.getCurrentSection()?.character.toLowerCase();
+
+    selectedCharacter = currentCharacter === "izzy"
+        ? "isabella"
+        : currentCharacter ?? "martin";
+    
     activeStatsTab = "relationships";
     renderStatsOverlay();
   });

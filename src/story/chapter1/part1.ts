@@ -40,8 +40,8 @@ const sections: Record<string, StorySection> = {
 
 Mark packs up his socks. “So, excited for this week?”`,
         choices: [
-            { text: '"Of Course!"', nextSection: "Ch1-1.2" },
-            { text: '"I Guess So"', nextSection: "Ch1-1.3" }
+            { text: '"Of Course!"', nextSection: "Ch1-1.1C" },
+            { text: '"I Guess So"', nextSection: "Ch1-1.1D" }
         ],
         chapter: "CHAPTER 1",
         character: "PAUL"
@@ -311,8 +311,8 @@ Alice is sitting in an armchair double-checking her pack. Liz is looking out the
 
 “Yeah, yeah. Hi, love you, whatever, I don't really care. I just want to get on the road already, and Eric can't even get his lazy self out of bed, most likely.” She says.`,
         choices: [
-            { text: "Defend Eric", nextSection: "Ch1-1.4" },
-            { text: "Stay Silent", nextSection: "Ch1-1.5" }
+            { text: "Defend Eric", nextSection: "Ch1-1.3A" },
+            { text: "Stay Silent", nextSection: "Ch1-1.3B" }
         ],
         chapter: "CHAPTER 1",
         character: "PAUL"
@@ -391,8 +391,8 @@ Alice is sitting in an armchair double-checking her pack. Liz is looking out the
 
 “Yeah, yeah. Hi, love you, whatever, I don't really care. I just want to get on the road already, and Eric can't even get his lazy self out of bed, most likely.” She says.`,
         choices: [
-            { text: "Defend Eric", nextSection: "Ch1-1.4" },
-            { text: "Stay Silent", nextSection: "Ch1-1.5" }
+            { text: "Defend Eric", nextSection: "Ch1-1.3A" },
+            { text: "Stay Silent", nextSection: "Ch1-1.3B" }
         ],
         chapter: "CHAPTER 1",
         character: "PAUL"
@@ -420,8 +420,8 @@ Alice is sitting in an armchair double-checking her pack. Liz is looking out the
 
 “Yeah, yeah. Hi, love you, whatever, I don't really care. I just want to get on the road already, and Eric can't even get his lazy self out of bed, most likely.” She says.`,
         choices: [
-            { text: "Defend Eric", nextSection: "Ch1-1.4" },
-            { text: "Stay Silent", nextSection: "Ch1-1.5" }
+            { text: "Defend Eric", nextSection: "Ch1-1.3A" },
+            { text: "Stay Silent", nextSection: "Ch1-1.3B" }
         ],
         chapter: "CHAPTER 1",
         character: "PAUL"
@@ -483,8 +483,8 @@ Alice is sitting in an armchair double-checking her pack. Liz is looking out the
 
 “Yeah, yeah. Hi, love you, whatever, I don't really care. I just want to get on the road already, and Eric can't even get his lazy self out of bed, most likely.” She says.`,
         choices: [
-            { text: "Defend Eric", nextSection: "Ch1-1.4" },
-            { text: "Stay Silent", nextSection: "Ch1-1.5" }
+            { text: "Defend Eric", nextSection: "Ch1-1.3A" },
+            { text: "Stay Silent", nextSection: "Ch1-1.3B" }
         ],
         chapter: "CHAPTER 1",
         character: "PAUL"
@@ -510,8 +510,8 @@ Alice is sitting in an armchair double-checking her pack. Liz is looking out the
 
 “Yeah, yeah. Hi, love you, whatever, I don't really care. I just want to get on the road already, and Eric can't even get his lazy self out of bed, most likely.” She says.`,
         choices: [
-            { text: "Defend Eric", nextSection: "Ch1-1.4" },
-            { text: "Stay Silent", nextSection: "Ch1-1.5" }
+            { text: "Defend Eric", nextSection: "Ch1-1.3A" },
+            { text: "Stay Silent", nextSection: "Ch1-1.3B" }
         ],
         chapter: "CHAPTER 1",
         character: "PAUL"
@@ -541,11 +541,368 @@ Alice is sitting in an armchair double-checking her pack. Liz is looking out the
 
 “Yeah, yeah. Hi, love you, whatever, I don't really care. I just want to get on the road already, and Eric can't even get his lazy self out of bed, most likely.” She says.`,
         choices: [
-            { text: "Defend Eric", nextSection: "Ch1-1.4" },
-            { text: "Stay Silent", nextSection: "Ch1-1.5" }
+            { text: "Defend Eric", nextSection: "Ch1-1.3A" },
+            { text: "Stay Silent", nextSection: "Ch1-1.3B" }
         ],
         chapter: "CHAPTER 1",
         character: "PAUL"
+    },
+
+    "Ch1-1.3A": {  // Defend Eric
+        id: "Ch1-1.3A",
+        text: `“You know what, stop. Leave Eric alone, alright.” You snap.
+
+Cecelia glares at you, and turns away.
+
+“I was about to say the same thing.” Alice mutters.
+
+“Hi, Paul!” Liz turns away from the window. “How are you?”
+
+“I'm good, how about you?” You reply.
+
+“Never better.” She smiles.
+
+“Good to hear.” You say.
+
+Mark peers out the window. “There he is!”
+
+You look, and see Eric coming up the walkway.
+
+“About time.” Cecelia mutters. You walk past her and open the door for Eric
+
+“Paul! It's been a little while, what's up!” He grins.
+
+“Hanging in.” You reply.`,
+        choices: [
+            { text: "Tease Eric", nextSection: "Ch1-1.4A" },
+            { text: "Welcome Eric", nextSection: "Ch1-1.4B" }
+        ],
+        chapter: "CHAPTER 1",
+        character: "PAUL",
+        relationshipChanges: [
+            { from: "cecelia", to: "paul", amount: -1 },
+            { from: "alice", to: "paul", amount: 1 }
+        ]
+    },
+
+    "Ch1-1.3B": { // Stay Silent
+        id: "Ch1-1.3B",
+        text: `“Hey, just leave Eric alone, alright.” Alice snaps.
+
+Cecelia glares at her, and turns away.
+
+“Hi, Paul!” Liz turns away from the window. “How are you?”
+
+“I'm good, how about you?” You reply.
+
+“Never better.” She smiles.
+
+“Good to hear.” You say.
+
+Mark peers out the window. “There he is!”
+
+You look, and see Eric coming up the walkway.
+
+“About time.” Cecelia mutters. You walk past her and open the door for Eric
+
+“Paul! It's been a little while, what's up!” He grins.
+
+“Hanging in.” You reply.`,
+        choices: [
+            { text: "Tease Eric", nextSection: "Ch1-1.4A" },
+            { text: "Welcome Eric", nextSection: "Ch1-1.4B" }
+        ],
+        chapter: "CHAPTER 1",
+        character: "PAUL",
+        relationshipChanges: [
+            { from: "cecelia", to: "alice", amount: -1 }
+        ]
+    },
+
+    "Ch1-1.4A": { // Tease Eric
+        id: "Ch1-1.4A",
+        text: `“Do you normally sleep in this late?” You ask.
+
+“Hah, hah. I was helping Dad fix the TV, I'll have you know.” He answers.
+
+“Hey Eric!” Alice calls.
+
+“Alice! Sup!” He replies, giving Mark a fist bump. “Liz, Cecelia, good to see you.”
+
+Cecelia snorts. “Didn't think we'd be seeing you.”
+
+“Ignore her, she's tired.” Liz says.
+
+“We'll stop for coffee on the way. Now, is everyone ready to go?” Mark asks.
+
+Everyone answers that they are.
+
+“Great! Let's put our bags in the van.”
+
+Everyone picks up their bags. You have a free hand, and look to see if anyone needs help. Both Liz and Cecelia seem to have one bag too many, and are struggling.`,
+        choices: [
+            { text: "Help Liz", nextSection: "Ch1-1.5A" },
+            { text: "Help Cecelia", nextSection: "Ch1-1.5B" }
+        ],
+        chapter: "CHAPTER 1",
+        character: "PAUL"
+    },
+
+    "Ch1-1.4B": { // Welcome Eric
+        id: "Ch1-1.4B",
+        text: `“How are you, good to see you!” You say.
+
+“I'm great, pumped for this trip!” He answers.
+
+“Hey Eric!” Alice calls.
+
+“Alice! Sup!” He replies, giving Mark a fist bump. “Liz, Cecelia, good to see you.”
+
+Cecelia snorts. “Didn't think we'd be seeing you.”
+
+“Ignore her, she's tired.” Liz says.
+
+“We'll stop for coffee on the way. Now, is everyone ready to go?” Mark asks.
+
+Everyone answers that they are.
+
+“Great! Let's put our bags in the van.”
+
+Everyone picks up their bags. You have a free hand, and look to see if anyone needs help. Both Liz and Cecelia seem to have one bag too many, and are struggling.`,
+        choices: [
+            { text: "Help Liz", nextSection: "Ch1-1.5A" },
+            { text: "Help Cecelia", nextSection: "Ch1-1.5B" }
+        ],
+        chapter: "CHAPTER 1",
+        character: "PAUL"
+    },
+
+    "Ch1-1.5A": {  // Help Liz
+        id: "Ch1-1.5A",
+        text: `“Here, let me help.” You say, picking up one of her bags.
+
+“Oh, thanks!” She smiles. “I know I packed too much stuff, but I just wasn't sure what we'd need.”
+
+“I totally get it.” You reply.
+
+Mark helps Cecelia get her extra bag, and you head out to the van.
+
+Everyone packs up the bags in the back of the van.
+
+“Alright, people! Last call for restrooms! If you want to go, do it now!” Mark announces.`,
+        choices: [
+            { text: "Continue", nextSection: "Ch1-1.6" }
+        ],
+        chapter: "CHAPTER 1",
+        character: "PAUL",
+        relationshipChanges: [
+            { from: "cecelia", to: "mark", amount: 1 },
+            { from: "liz", to: "paul", amount: 1 }
+        ]
+    },
+
+    "Ch1-1.5B": {  // Help Cecelia
+        id: "Ch1-1.5B",
+        text: `“Here, let me help.” You say, picking up one of her bags.
+
+“Oh. Thank you.” She offers you a rare smile, which quickly disappears.
+
+“No problem.” You reply.
+
+Alice grabs Liz's extra bag, and you head out to the van.
+
+Everyone packs up the bags in the back of the van.
+
+“Alright, people! Last call for restrooms! If you want to go, do it now!” Mark announces.`,
+        choices: [
+            { text: "Continue", nextSection: "Ch1-1.6" }
+        ],
+        chapter: "CHAPTER 1",
+        character: "PAUL",
+        relationshipChanges: [
+            { from: "cecelia", to: "paul", amount: 1 }
+        ]
+    },
+
+    "Ch1-1.6": {
+        id: "Ch1-1.6",
+        text: `Mark, Eric, Liz, and Cecelia head back to the house. You and Alice remain by the van.
+
+“I went before I got here.” She explains.
+
+“Same.” You reply.
+
+She leans against the van, and studies you for a moment.
+
+“What?” You ask.
+
+“I'm going to ask you a question. Can you respond truthfully?”
+
+“Um, yeah, sure.”
+
+She nods. “Liz, you know, is my best friend. We watch out for each other.”
+
+“Okay?”
+
+“My point is, I've been watching, and you haven't gone unobserved. I think you've got a major crush on Liz. Is that correct?”`,
+        choices: [
+            { text: 'Tell The Truth ("Yes")', nextSection: "Ch1-1.7" },
+            { text: 'Lie ("No")', nextSection: "Ch1-1.8" }
+        ],
+        chapter: "CHAPTER 1",
+        character: "PAUL"
+    },
+
+    "Ch1-1.7": {
+        id: "Ch1-1.7",
+        text: `“Okay, yes. I do.” You admit. “I like her.”
+
+Alice smiles. “Good to know. Thank you for telling me.”
+
+“You're not going to tell her, are you?” You ask.
+
+“I probably won't. You'll be the one to tell her, I hope.” She looks at the house. You see Mark and Cecelia returning.
+
+“Fun chatting with you.” Alice says.
+
+“Yeah.”`,
+        choices: [
+            { text: "Continue", nextSection: "Ch1-1.9" }
+        ],
+        chapter: "CHAPTER 1",
+        character: "PAUL",
+        relationshipChanges: [
+            { from: "alice", to: "paul", amount: 1 }
+        ],
+        effects: [
+            {
+                type: "activate-path",
+                id: "lovebirds",
+                title: "Lovebirds",
+                description: "Paul told Alice the truth when she confronted him about his crush on Liz.",
+                chapter: "CHAPTER 1"
+            },
+            {
+                type: "update-lovebirds",
+                amount: 1
+            }
+        ]
+    },
+
+    "Ch1-1.8": {
+        id: "Ch1-1.8",
+        text: `“What? No, no I don't” You protest. “She's just a friend!”
+
+“Really?”
+
+“Really.”
+
+Alice raises an eyebrow. “Sure. Sorry, Paul, you're a terrible liar.” She looks at the house. You see Mark and Cecelia returning.
+
+“Truth's gotta come out eventually.” Alice says, walking around the van.`,
+        choices: [
+            { text: "Continue", nextSection: "Ch1-1.9" }
+        ],
+        chapter: "CHAPTER 1",
+        character: "PAUL",
+        effects: [
+            {
+                type: "activate-path",
+                id: "lovebirds",
+                title: "Lovebirds",
+                description: "Paul lied to Alice when she confronted him about his crush on Liz.",
+                chapter: "CHAPTER 1"
+            },
+            {
+                type: "update-lovebirds",
+                amount: -1
+            }
+        ]
+    },
+
+    "Ch1-1.9": {
+        id: "Ch1-1.9",
+        text: `“Are we interrupting something?” Cecelia asks.
+
+“Not at all. Just waiting for you.” Alice replies.
+
+“Well, Liz and Eric should be out shortly.” Mark says. “Any idea who's driving first?”
+
+“I was thinking I can take my second shift at night, and finish the trip. I'm willing to go first as well.” Alice replies. “Unless anyone else wants to drive first?”
+
+“I'm good.” Cecelia replies.
+
+“I wasn't planning on driving first, I gotta text the cabin owner when we're on our way, to get the key code.” Mark says.`,
+        choices: [
+            { text: "Drive First", nextSection: "Ch1-1.10" },
+            { text: "Don't Drive First", nextSection: "Ch1-1.11" }
+        ],
+        chapter: "CHAPTER 1",
+        character: "PAUL"
+    },
+
+    "Ch1-1.10": { // End
+        id: "Ch1-1.10",
+        text: `“I can drive first.” You volunteer.
+
+“Okay, I'll take the second shift then.” Alice replies.
+
+“Great.” Mark says. “I call back seat.”
+
+Eric and Liz exit the house.
+
+“Hey, Mark, are we locking the door?” Liz calls.
+
+“Yeah. My parents should be back in a couple hours, till then, there's no one home.” Mark replies.
+
+Eric locks the door, and everyone climbs into the van. You take the driver's seat, and Liz takes shotgun.
+
+“And we're off!” Eric exclaims.
+
+You start the van, and drive off.`,
+        choices: [
+            { text: "Proceed", nextSection: "chapter1-part2" }
+        ],
+        chapter: "CHAPTER 1",
+        character: "PAUL",
+        effects: [
+            {
+                type: "set-first-driver",
+                driver: "paul"
+            }
+        ]
+    },
+
+    "Ch1-1.11": { // End
+        id: "Ch1-1.11",
+        text: `“I can take the second shift.” You volunteer.
+
+“Then I'll drive first.” Alice replies.
+
+“Great.” Mark says. “I call back seat.”
+
+Eric and Liz exit the house.
+
+“Hey, Mark, are we locking the door?” Liz calls.
+
+“Yeah. My parents should be back in a couple hours, till then, there's no one home.” Mark replies.
+
+Eric locks the door, and everyone climbs into the van. You sit down next to Eric. Alice takes the driver's seat, and Liz takes shotgun.
+
+“And we're off!” Eric exclaims.
+
+Alice starts the van, and drives off.`,
+        choices: [
+            { text: "Proceed", nextSection: "chapter1-part2" }
+        ],
+        chapter: "CHAPTER 1",
+        character: "PAUL",
+        effects: [
+            {
+                type: "set-first-driver",
+                driver: "alice"
+            }
+        ]
     }
 };
 

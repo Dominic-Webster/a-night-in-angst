@@ -38,6 +38,8 @@ export class GameEngine {
                 paths: initialState.paths ?? [],
 
                 roomArrangement: initialState.roomArrangement ?? null,
+                lovebirds: initialState.lovebirds ?? 0,
+                firstDriver: initialState.firstDriver ?? null
             }
             : defaults;
         
@@ -66,7 +68,8 @@ export class GameEngine {
         const startSection =
             typeof part.startSection === "function"
                 ? part.startSection({
-                    roomArrangement: this.state.roomArrangement
+                    roomArrangement: this.state.roomArrangement,
+                    firstDriver: this.state.firstDriver
                 })
                 : part.startSection;
 
@@ -191,7 +194,8 @@ export class GameEngine {
             const startSection =
                 typeof nextPart.startSection === "function"
                     ? nextPart.startSection({
-                        roomArrangement: this.state.roomArrangement
+                        roomArrangement: this.state.roomArrangement,
+                        firstDriver: this.state.firstDriver
                     })
                     : nextPart.startSection;
 
@@ -206,6 +210,8 @@ export class GameEngine {
             this.state.currentSection = startSection;
             this.state.activeIntro = nextPart.introId;
         } else {
+            console.log("Attempting destination:", destination);
+            console.log("Registered section:", getStorySection(destination));
             const nextSection = getStorySection(destination);
 
             if (!nextSection) {
@@ -372,6 +378,16 @@ export class GameEngine {
 
                 break;
             
+            case "set-first-driver":
+                this.state.firstDriver = effect.driver;
+
+                break;
+
+            case "update-lovebirds":
+                this.state.lovebirds += effect.amount;
+
+                break;
+            
             case "update-path":
                 activatePath(
                     this.state,
@@ -382,8 +398,7 @@ export class GameEngine {
                 );
 
                 this.state.pendingPathNotifications = [
-                    `Path Updated - ${effect.title}`,
-                    "This Will Have Consequences"
+                    `Path Updated - ${effect.title}`
                 ];
 
                 break;

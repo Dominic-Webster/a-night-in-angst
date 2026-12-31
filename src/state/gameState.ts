@@ -22,6 +22,8 @@ export interface GameState {
   paths: Path[];
 
   roomArrangement: "one-room" | "two-rooms" | null;
+  lovebirds: number;
+  firstDriver: "paul" | "alice" | null;
 }
 
 export interface RelationshipUpdate {
@@ -89,7 +91,9 @@ export function createInitialGameState(): GameState {
     books: [],
     paths: [],
 
-    roomArrangement: null
+    roomArrangement: null,
+    lovebirds: 0,
+    firstDriver: null,
   };
 }
 

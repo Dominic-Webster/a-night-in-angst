@@ -45,6 +45,7 @@ export interface CharacterIntro {
 
 export interface StoryStartContext {
   roomArrangement: "one-room" | "two-rooms" | null;
+  firstDriver: "paul" | "alice" | null;
 }
 
 export interface StoryPart {
@@ -93,6 +94,14 @@ export type StoryEffect =
   | {
       type: "set-room-arrangement";
       arrangement: "one-room" | "two-rooms";
+    }
+  | {
+      type: "update-lovebirds";
+      amount: number;
+    }
+  | {
+      type: "set-first-driver";
+      driver: "paul" | "alice";
     }
   | {
       type: "change-health";

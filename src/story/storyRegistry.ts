@@ -1,19 +1,22 @@
 import { prologuePart1 } from "./prologue/part1";
 import { prologuePart2 } from "./prologue/part2";
 import { chapter1Part1 } from "./chapter1/part1";
+import { chapter1Part2 } from "./chapter1/part2";
 
 import type { StoryPart, StorySection } from "./storyTypes";
 
 export const storyParts: Record<string, StoryPart> = {
   [prologuePart1.id]: prologuePart1,
   [prologuePart2.id]: prologuePart2,
-  [chapter1Part1.id]: chapter1Part1
+  [chapter1Part1.id]: chapter1Part1,
+  [chapter1Part2.id]: chapter1Part2
 };
 
 export const storySections: Record<string, StorySection> = {
   ...prologuePart1.sections,
   ...prologuePart2.sections,
-  ...chapter1Part1.sections
+  ...chapter1Part1.sections,
+  ...chapter1Part2.sections
 };
 
 export function getStoryPart(id: string): StoryPart | undefined {
