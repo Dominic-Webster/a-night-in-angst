@@ -23,7 +23,7 @@ interface SaveData {
 let game = new GameEngine();
 let currentScreen: Screen = "menu";
 
-type StatsTab = "relationships" | "clues" | "books" | "paths";
+type StatsTab = "relationships" | "clues" | "books" | "paths" | "characters";
 
 let activeStatsTab: StatsTab = "relationships";
 let selectedCharacter = "martin";
@@ -49,7 +49,12 @@ const bookVisions: Record<string, {
   "red-1": {
     title: "Red Book 1",
     meaning: "Warning",
-    vision: "Izzy struggles with a hooded figure holding her. The figure holds a rag to Izzy’s face. Izzy tries to fight, but slowly falls limp."
+    vision: "Izzy struggles with a hooded figure holding her. The figure holds a rag to Izzy's face. Izzy tries to fight, but slowly falls limp."
+  },
+  "black-1": {
+    title: "Black Book 1",
+    meaning: "Death",
+    vision: "Paul is on a roof, trying to keep his balance. A gust of wind catches his clothes, and he slips. Paul flies off the roof and lands with a sickening thud."
   }
 };
 
@@ -350,6 +355,17 @@ function renderStory(): void {
     return;
   }
 
+  const wrenchPathStarted = game.getState().paths.some(
+      path => path.id === "wrench"
+  );
+
+  const pistolTutorial =
+    (section?.id === "Ch1-1.2H.1" ||
+     section?.id === "Ch1-1.2H.2") &&
+    !wrenchPathStarted
+        ? "Some choices are more impactful than others. When such a choice is made, future events will be heavily influenced by the path chosen."
+        : null;
+
   const relationshipUpdates = game.getState().pendingRelationshipUpdates;
 
   const discoveryNotification = game.getState().pendingDiscoveryNotification;
@@ -474,10 +490,10 @@ function renderStory(): void {
           </div>
         ` : ""}
 
-        ${section.tutorial ? `
+        ${section.tutorial || pistolTutorial ? `
           <div class="tutorial-box">
             <div class="tutorial-icon">i</div>
-            <p>${escapeHtml(section.tutorial)}</p>
+            <p>${escapeHtml(section.tutorial || pistolTutorial!)}</p>
           </div>
         ` : ""}
 
@@ -621,6 +637,7 @@ function renderStatsOverlay(): void {
 
       <nav class="stats-tabs">
         <button data-tab="relationships">Relationships</button>
+        <button data-tab="characters">Characters</button>
         <button data-tab="clues">Clues</button>
         <button data-tab="books">Books of Fate</button>
         <button data-tab="paths">Paths</button>
@@ -701,6 +718,10 @@ function renderStatsContent(): void {
     case "paths":
       content.innerHTML = renderPaths();
       break;
+    
+    case "characters":
+      content.innerHTML = renderCharacters();
+      break;
   }
 }
 
@@ -774,6 +795,75 @@ function renderRelationships(): string {
 
     </section>
   `;
+}
+
+function renderCharacters(): string {
+    const characterDetails = [
+        {
+            name: "Paul",
+            traits: ["Brave", "Strong", "Unobservant"],
+            relationships: "Cecelia's brother, Mark's best friend, has a crush on Liz"
+        },
+        {
+            name: "Mark",
+            traits: ["Hardy", "Quick", "Leader"],
+            relationships: "Paul's best friend"
+        },
+        {
+            name: "Alice",
+            traits: ["Calm", "Smart", "Independent"],
+            relationships: "Liz's best friend"
+        },
+        {
+            name: "Liz",
+            traits: ["Quiet", "Helpful", "Dependent"],
+            relationships: "Alice's best friend, has a crush on Paul"
+        },
+        {
+            name: "Eric",
+            traits: ["Goofy", "Loyal", "Cautious"],
+            relationships: "Has a crush on Alice"
+        },
+        {
+            name: "Cecelia",
+            traits: ["Intelligent", "Argumentative", "Observant"],
+            relationships: "Paul's sister"
+        },
+        {
+            name: "Martin",
+            traits: ["Kind", "Slow", "Unambitious"],
+            relationships: "Izzy's boyfriend"
+        },
+        {
+            name: "Isabella",
+            traits: ["Driven", "Helpful", "Witty"],
+            relationships: "Martin's girlfriend"
+        }
+    ];
+
+    return `
+        <section class="stats-section">
+            <h3>Character Profiles</h3>
+
+            <div class="character-profile-list">
+                ${characterDetails.map(character => `
+                    <article class="character-profile">
+                        <h4>${character.name}</h4>
+
+                        <div class="character-traits">
+                            ${character.traits.map(trait => `
+                                <span class="character-trait">
+                                    ${trait}
+                                </span>
+                            `).join("")}
+                        </div>
+
+                        <p>${character.relationships}</p>
+                    </article>
+                `).join("")}
+            </div>
+        </section>
+    `;
 }
 
 function renderClues(): string {

@@ -277,18 +277,7 @@ Black: Death`,
       { text: "Continue", nextSection: "Pr.9.3" }
     ],
     chapter: "PROLOGUE",
-    character: "MARTIN",
-    effects: [
-      {
-        type: "discover-book",
-        id: "red-1",
-        discoveredBy: "martin",
-        chapter: "Prologue",
-        location: "Shadow Road",
-        title: "Red Book 1",
-        description: "You've discovered a Book of Fate. Its vision has been added to your collection."
-      }
-    ],
+    character: "MARTIN"
   },
 
   "Pr.9.3": {
@@ -301,7 +290,18 @@ Black: Death`,
       { text: "Continue", nextSection: "Pr.9.4" }
     ],
     chapter: "PROLOGUE",
-    character: "MARTIN"
+    character: "MARTIN",
+    effects: [
+      {
+        type: "discover-book",
+        id: "red-1",
+        discoveredBy: "martin",
+        chapter: "Prologue",
+        location: "Shadow Road",
+        title: "Red Book 1",
+        description: "You've discovered a Book of Fate. Its vision has been added to your collection."
+      }
+    ],
   },
 
   "Pr.9.4": {
