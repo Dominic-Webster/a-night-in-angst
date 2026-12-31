@@ -51,15 +51,20 @@ const bookVisions: Record<string, {
     meaning: "Warning",
     vision: "Izzy struggles with a hooded figure holding her. The figure holds a rag to Izzy's face. Izzy tries to fight, but slowly falls limp."
   },
+  "red-2": {
+    title: "Red Book 2",
+    meaning: "Warning",
+    vision: "The van is driving along an old back road, when suddenly, it swerves, falling on its side and crashing into a tree."
+  },
   "black-1": {
     title: "Black Book 1",
     meaning: "Death",
     vision: "Paul is on a roof, trying to keep his balance. A gust of wind catches his clothes, and he slips. Paul flies off the roof and lands with a sickening thud."
   },
-  "red-2": {
-    title: "Red Book 2",
-    meaning: "Warning",
-    vision: "The van is driving along an old back road, when suddenly, it swerves, falling on its side and crashing into a tree."
+  "yellow-1": {
+    title: "Yellow Book 1",
+    meaning: "Uncertainty",
+    vision: "Eric is inside an old wrecked car. Something roars outside. Eric looks down, and picks up a wrench."
   }
 };
 
