@@ -414,7 +414,7 @@ The keychains are soon picked up, and the stand back in place. You all head out 
 
 export const chapter1Part3: StoryPart = {
   id: "chapter1-part3",
-  title: "Chapter1 - Part 3",
+  title: "Chapter 1: Road Trip - Part 3",
   introId: "chapter1-part3",
 
   startSection: (context: StoryStartContext): string => {

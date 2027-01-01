@@ -903,7 +903,7 @@ Your foot catches on the carpet, and you start to fall.`,
 
 export const prologuePart1: StoryPart = {
   id: "prologue-part1",
-  title: "Prologue - Part 1",
+  title: "Prologue: A Room With A View - Part 1",
   introId: "prologue-part1",
   startSection: "opening",
 

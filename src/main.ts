@@ -12,7 +12,8 @@ type Screen =
   | "chapter1-opening"
   | "intro"
   | "story"
-  | "prologue-complete";
+  | "prologue-complete"
+  | "chapter1-complete";
 type SaveScreen = Exclude<Screen, "menu">;
 
 interface SaveData {
@@ -99,7 +100,14 @@ function loadGame(): SaveData | null {
       !data.state ||
       typeof data.state.currentSection !== "string" ||
       !data.state.relationships ||
-      !["prelude", "intro", "story", "prologue-complete", "chapter1-opening"].includes(data.screen)
+      ![
+        "prelude",
+        "intro",
+        "story",
+        "prologue-complete",
+        "chapter1-opening",
+        "chapter1-complete"
+      ].includes(data.screen)
     ) {
       return null;
     }
@@ -1096,6 +1104,37 @@ function renderPrologueComplete(): void {
       });
 }
 
+function renderChapter1Complete(): void {
+    app.innerHTML = `
+        <main class="game-container">
+            <section class="story-panel">
+                <div class="chapter-label">THE BOOKS OF FATE</div>
+
+                <div class="story-text">
+                    <h1>CHAPTER 1 COMPLETE</h1>
+                </div>
+
+                <div class="choices">
+                    <button class="choice-button" id="start-chapter-2">
+                        Start Chapter 2
+                    </button>
+                </div>
+            </section>
+        </main>
+    `;
+
+    document.querySelector("#start-chapter-2")!
+      .addEventListener("click", () => {
+          const started = game.startPart("chapter2-part1");
+
+          if (started) {
+              currentScreen = "story";
+              saveGame();
+              render();
+          }
+      });
+}
+
 // -------------------------
 // SCREEN NAVIGATION
 // -------------------------
@@ -1124,6 +1163,10 @@ function render(): void {
     
     case "prologue-complete":
       renderPrologueComplete();
+      break;
+    
+    case "chapter1-complete":
+      renderChapter1Complete();
       break;
   }
 }

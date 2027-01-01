@@ -908,7 +908,7 @@ Alice starts the van, and drives off.`,
 
 export const chapter1Part1: StoryPart = {
     id: "chapter1-part1",
-    title: "Chapter 1 - Part 1",
+    title: "Chapter 1: Road Trip - Part 1",
     introId: "chapter1-part1",
     startSection: "Ch1-1.1",
 

@@ -14,7 +14,7 @@ export interface StoryChoice {
 
     nextSection: string;
   }[];
-  nextScreen?: "prologue-complete";
+  nextScreen?: "prologue-complete" | "chapter1-complete";
 }
 
 export interface ActionConfig {

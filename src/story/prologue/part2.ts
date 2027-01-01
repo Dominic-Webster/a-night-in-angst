@@ -625,7 +625,7 @@ Suddenly, someone grabs you from behind, and holds a strange-smelling rag to you
 
 export const prologuePart2: StoryPart = {
   id: "prologue-part2",
-  title: "Prologue - Part 2",
+  title: "Prologue: A Room With A View - Part 2",
   introId: "prologue-part2",
 
   startSection: (context: StoryStartContext): string => {

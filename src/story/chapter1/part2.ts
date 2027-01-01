@@ -955,7 +955,7 @@ The van keeps driving down the highway.`,
 
 export const chapter1Part2: StoryPart = {
   id: "chapter1-part2",
-  title: "Chapter1 - Part 2",
+  title: "Chapter 1: Road Trip - Part 2",
   introId: "chapter1-part2",
 
   startSection: (context: StoryStartContext): string => {
