@@ -24,6 +24,7 @@ export interface GameState {
   roomArrangement: "one-room" | "two-rooms" | null;
   lovebirds: number;
   firstDriver: "paul" | "alice" | null;
+  paulStayedWithLiz: boolean;
 }
 
 export interface RelationshipUpdate {
@@ -94,6 +95,7 @@ export function createInitialGameState(): GameState {
     roomArrangement: null,
     lovebirds: 0,
     firstDriver: null,
+    paulStayedWithLiz: true
   };
 }
 

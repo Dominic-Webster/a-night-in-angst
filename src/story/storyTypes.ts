@@ -54,6 +54,7 @@ export interface CharacterIntro {
 export interface StoryStartContext {
   roomArrangement: "one-room" | "two-rooms" | null;
   firstDriver: "paul" | "alice" | null;
+  paulStayedWithLiz: boolean;
 }
 
 export interface StoryPart {
@@ -110,6 +111,10 @@ export type StoryEffect =
   | {
       type: "set-first-driver";
       driver: "paul" | "alice";
+    }
+  | {
+      type: "set-paul-staying-with-liz";
+      stayed: boolean;
     }
   | {
       type: "change-health";

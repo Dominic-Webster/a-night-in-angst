@@ -1128,7 +1128,7 @@ function renderChapter1Complete(): void {
           const started = game.startPart("chapter2-part1");
 
           if (started) {
-              currentScreen = "story";
+              currentScreen = "intro";
               saveGame();
               render();
           }

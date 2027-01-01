@@ -39,7 +39,8 @@ export class GameEngine {
 
                 roomArrangement: initialState.roomArrangement ?? null,
                 lovebirds: initialState.lovebirds ?? 0,
-                firstDriver: initialState.firstDriver ?? null
+                firstDriver: initialState.firstDriver ?? null,
+                paulStayedWithLiz: initialState.paulStayedWithLiz ?? true
             }
             : defaults;
         
@@ -69,7 +70,8 @@ export class GameEngine {
             typeof part.startSection === "function"
                 ? part.startSection({
                     roomArrangement: this.state.roomArrangement,
-                    firstDriver: this.state.firstDriver
+                    firstDriver: this.state.firstDriver,
+                    paulStayedWithLiz: this.state.paulStayedWithLiz
                 })
                 : part.startSection;
 
@@ -222,7 +224,8 @@ export class GameEngine {
                 typeof nextPart.startSection === "function"
                     ? nextPart.startSection({
                         roomArrangement: this.state.roomArrangement,
-                        firstDriver: this.state.firstDriver
+                        firstDriver: this.state.firstDriver,
+                        paulStayedWithLiz: this.state.paulStayedWithLiz
                     })
                     : nextPart.startSection;
 
